@@ -1,6 +1,6 @@
 # Portfolio de Josfrid Samuel Agbadogbe
 
-Site personnel en HTML, CSS et JavaScript, sans framework, hébergé sur GitHub Pages. Design inspiré de « Data Analyst Portfolio Design » de Vishal Pethkar (Figma Community, CC BY 4.0) :
+Site personnel en HTML, CSS et JavaScript, sans framework, hébergé sur GitHub Pages. :
 https://agbadogbesamuel-hub.github.io
 
 - `index.html` : structure de la page et code qui l'affiche
