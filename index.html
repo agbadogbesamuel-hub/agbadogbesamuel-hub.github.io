@@ -46,6 +46,7 @@
         <p class="pastille" id="disponibilite"><i></i><span></span></p>
         <h1 id="titre-nom"></h1>
         <p class="hero-titre" id="hero-titre"></p>
+        <p class="hero-defile" id="hero-defile" hidden><span class="fleche" aria-hidden="true">▸</span> <span class="defile" aria-live="polite"></span><span class="curseur" aria-hidden="true"></span></p>
         <p class="hero-accroche" id="hero-accroche"></p>
         <div class="boutons">
           <a class="btn btn-plein" href="#projets">Voir les projets</a>
@@ -189,6 +190,9 @@ menu.querySelectorAll("a").forEach(function (a) {
 document.querySelector("#disponibilite span").textContent = IDENTITE.disponibilite;
 document.getElementById("titre-nom").innerHTML = "Bonjour, je suis<br>" + IDENTITE.prenom + " <span>" + IDENTITE.nom + "</span>";
 document.getElementById("hero-titre").textContent = IDENTITE.titre;
+if (IDENTITE.titresAnimes && IDENTITE.titresAnimes.length) {
+  document.getElementById("hero-defile").hidden = false;
+}
 document.getElementById("hero-accroche").textContent = IDENTITE.accroche;
 
 const portrait = document.getElementById("portrait");
@@ -340,6 +344,84 @@ const boutonCV = document.getElementById("bouton-cv");
 if (IDENTITE.cv) boutonCV.href = IDENTITE.cv; else boutonCV.parentNode.remove();
 
 /* ---------- Pied de page ---------- */
+/* =============================================================
+   ANIMATIONS
+   ============================================================= */
+const sansAnimation = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* 1. Titre qui s'ecrit puis s'efface, mot apres mot */
+const defile = document.querySelector(".defile");
+if (defile) {
+  const mots = IDENTITE.titresAnimes;
+  if (sansAnimation) {
+    defile.textContent = mots[0];
+  } else {
+    let i = 0, n = 0, efface = false;
+    (function tape() {
+      const mot = mots[i];
+      n += efface ? -1 : 1;
+      defile.textContent = mot.slice(0, n);
+      let pause = efface ? 35 : 70;
+      if (!efface && n === mot.length) { efface = true; pause = 1800; }
+      else if (efface && n === 0) { efface = false; i = (i + 1) % mots.length; pause = 350; }
+      setTimeout(tape, pause);
+    })();
+  }
+}
+
+/* 2. Chiffres qui comptent de 0 jusqu'a leur valeur */
+function compter(el) {
+  const texte = el.dataset.valeur;
+  const m = texte.match(/(\d+)/);
+  if (!m || sansAnimation) { el.textContent = texte; return; }
+  const cible = parseInt(m[1], 10), duree = 1400, debut = performance.now();
+  (function pas(t) {
+    const p = Math.min(1, (t - debut) / duree);
+    const v = Math.round(cible * (1 - Math.pow(1 - p, 3)));
+    el.textContent = texte.replace(m[1], v);
+    if (p < 1) requestAnimationFrame(pas);
+  })(debut);
+}
+const chiffresAnimes = document.querySelectorAll(".chiffre strong");
+chiffresAnimes.forEach(function (el) { el.dataset.valeur = el.textContent; });
+if ("IntersectionObserver" in window && !sansAnimation) {
+  chiffresAnimes.forEach(function (el) { el.textContent = el.dataset.valeur.replace(/\d+/, "0"); });
+  const obsChiffres = new IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) {
+      if (e.isIntersecting) { compter(e.target); obsChiffres.unobserve(e.target); }
+    });
+  }, { threshold: 0.6 });
+  chiffresAnimes.forEach(function (el) { obsChiffres.observe(el); });
+}
+
+/* 3. Apparition des elements au defilement */
+const aReveler = document.querySelectorAll(".titre-section, .surtitre, .apropos, .carte, .etape, .contact-intro");
+if ("IntersectionObserver" in window && !sansAnimation) {
+  aReveler.forEach(function (el) { el.classList.add("revele"); });
+  /* decalage en cascade pour les cartes d'une meme grille */
+  document.querySelectorAll(".grille-2, .grille-3, .grille-projets, .chiffres, .certifs").forEach(function (g) {
+    Array.from(g.children).forEach(function (c, k) { c.style.transitionDelay = (k % 3) * 90 + "ms"; });
+  });
+  const observateur = new IntersectionObserver(function (entrees) {
+    entrees.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add("visible"); observateur.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  aReveler.forEach(function (el) { observateur.observe(el); });
+}
+
+/* 4. Menu : souligne la section en cours de lecture */
+const liensMenu = document.querySelectorAll(".menu a");
+const sections = Array.from(liensMenu).map(function (a) { return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+function majMenu() {
+  let active = null;
+  sections.forEach(function (s) { if (s.getBoundingClientRect().top <= 120) active = s.id; });
+  liensMenu.forEach(function (a) { a.classList.toggle("actif", a.getAttribute("href") === "#" + active); });
+  document.querySelector(".nav").classList.toggle("defilee", window.scrollY > 10);
+}
+window.addEventListener("scroll", majMenu, { passive: true });
+majMenu();
+
 document.getElementById("pied-texte").textContent =
   "© " + new Date().getFullYear() + " " + IDENTITE.prenom + " " + IDENTITE.nom + ". Site fait à la main en HTML, CSS et JavaScript.";
 </script>

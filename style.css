@@ -124,7 +124,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .pastille i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-doux); }
 
 .hero h1 { font-size: clamp(2.4rem, 5.4vw, 4rem); font-weight: 800; margin: 1.4rem 0 1rem; letter-spacing: -0.01em; }
-.hero h1 span { color: var(--accent); }
+.hero h1 span { color: var(--accent); text-transform: uppercase; letter-spacing: 0.01em; }
 .hero-titre { font-family: "Poppins", sans-serif; font-weight: 700; color: var(--accent); font-size: clamp(1.05rem, 2vw, 1.3rem); margin-bottom: 1rem; }
 .hero-accroche { font-size: 1.1rem; max-width: 34rem; }
 
@@ -337,4 +337,46 @@ a.contact:hover { border-color: rgba(214, 40, 57, 0.45); transform: translateY(-
   .nav, .haut, .boutons, .badge { display: none; }
   body { background: #fff; color: #222; }
   .carte { border-color: #ccc; background: #fff; }
+}
+
+
+/* -------------------------------------------------------------
+   14. ANIMATIONS
+   ------------------------------------------------------------- */
+
+/* Titre qui s'ecrit */
+.defile { color: var(--texte); }
+.curseur { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -0.15em; background: var(--accent); animation: clignote 1s steps(1) infinite; }
+@keyframes clignote { 50% { opacity: 0; } }
+.hero-defile { font-family: "Poppins", sans-serif; font-weight: 600; font-size: clamp(1rem, 1.8vw, 1.15rem); color: var(--texte); min-height: 1.7em; margin: -0.4rem 0 1rem; }
+.fleche { color: var(--accent); }
+
+/* Apparition au defilement */
+.revele { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.revele.visible { opacity: 1; transform: none; }
+.projet.revele.visible:hover { transform: translateY(-4px); }
+
+/* Menu : lien de la section en cours */
+.menu a { position: relative; transition: color .2s; }
+.menu a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--accent); border-radius: 2px; transform: scaleX(0); transition: transform .25s; }
+.menu a:hover::after, .menu a.actif::after { transform: scaleX(1); }
+.menu a.actif { color: var(--texte); }
+.nav { transition: box-shadow .25s; }
+.nav.defilee { box-shadow: 0 6px 20px rgba(22, 22, 26, 0.06); }
+@media (max-width: 820px) { .menu a::after { display: none; } .menu a.actif { color: var(--accent); } }
+
+/* Survol des projets et des cartes */
+.projet { position: relative; }
+.projet-image { transition: transform .5s ease; transform-origin: top left; }
+.projet:hover .projet-image { transform: scale(1.05); }
+.projet .projet-corps { position: relative; background: var(--carte); }
+.carte { transition: transform .25s, box-shadow .25s, border-color .25s; }
+.competence:hover, .certif:hover, .formation:hover, .chiffre:hover, .etape .carte:hover { transform: translateY(-3px); border-color: rgba(214, 40, 57, 0.35); box-shadow: 0 12px 28px rgba(22, 22, 26, 0.08); }
+.pictogramme { transition: background .25s, color .25s; }
+.carte:hover .pictogramme { background: var(--accent); color: #fff; }
+.btn-contour:hover { border-color: var(--accent); color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .revele { opacity: 1; transform: none; }
+  .curseur { display: none; }
 }

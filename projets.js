@@ -23,6 +23,7 @@ const IDENTITE = {
   logo: "Josfrid.data",               /* texte en haut a gauche */
   disponibilite: "Ouvert aux opportunités",
   titre: "Data Analyst · BI · Data Engineering",
+  titresAnimes: ["Analyse de données", "Tableaux de bord Power BI", "Pipelines de données", "Aide à la décision"],  /* defilent apres "Data Analyst ·" ; [] pour desactiver */
   accroche: "Je transforme des données brutes en décisions claires. SQL, Python et Power BI pour l'analyse, Snowflake, dbt et BigQuery pour des données fiables.",
   photo: "img/photo.jpg",             /* "" pour afficher les initiales a la place */
   badges: [                           /* pastilles autour de la photo (4 au maximum) */
